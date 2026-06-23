@@ -604,9 +604,11 @@ describe("QuestPlugin", () => {
     })
 
     // Check status via command
-    await expect(
-      hooks["command.execute.before"]?.({ command: "quest", arguments: "" }),
-    ).rejects.toThrow("__WF_HANDLED__")
+    {
+      const out = { parts: [{ type: "text" as const, text: "t" }] }
+      await hooks["command.execute.before"]?.({ command: "quest", arguments: "" }, out)
+      expect(out.parts).toEqual([])
+    }
 
     expect(toasts.some(t => t.message.includes("Status Test"))).toBe(true)
     expect(toasts.some(t => t.message.includes("s1"))).toBe(true)
@@ -625,9 +627,9 @@ describe("QuestPlugin", () => {
     }
     const hooks = await QuestPlugin({ client } as any)
 
-    await expect(
-      hooks["command.execute.before"]?.({ command: "quest", arguments: "" }),
-    ).rejects.toThrow("__WF_HANDLED__")
+    const out = { parts: [{ type: "text" as const, text: "t" }] }
+    await hooks["command.execute.before"]?.({ command: "quest", arguments: "" }, out)
+    expect(out.parts).toEqual([])
 
     expect(toasts.some(t => t.message.includes("No active quest"))).toBe(true)
   })
@@ -649,9 +651,9 @@ describe("QuestPlugin", () => {
       schema: { kind: "quest", name: "Stop Test", stages: [{ id: "s1" }] },
     })
 
-    await expect(
-      hooks["command.execute.before"]?.({ command: "quest", arguments: "stop" }),
-    ).rejects.toThrow("__WF_HANDLED__")
+    const out = { parts: [{ type: "text" as const, text: "t" }] }
+    await hooks["command.execute.before"]?.({ command: "quest", arguments: "stop" }, out)
+    expect(out.parts).toEqual([])
 
     expect(toasts.some(t => t.message.includes("stopped"))).toBe(true)
 
@@ -764,9 +766,9 @@ describe("QuestPlugin", () => {
       schema: { kind: "quest", name: "Pause Test", stages: [{ id: "s1" }] },
     })
 
-    await expect(
-      hooks["command.execute.before"]?.({ command: "quest", arguments: "pause" }),
-    ).rejects.toThrow("__WF_HANDLED__")
+    const out = { parts: [{ type: "text" as const, text: "t" }] }
+    await hooks["command.execute.before"]?.({ command: "quest", arguments: "pause" }, out)
+    expect(out.parts).toEqual([])
 
     expect(toasts.some(t => t.message.includes("paused"))).toBe(true)
   })
@@ -788,12 +790,16 @@ describe("QuestPlugin", () => {
       schema: { kind: "quest", name: "Double Pause", stages: [{ id: "s1" }] },
     })
 
-    await expect(
-      hooks["command.execute.before"]?.({ command: "quest", arguments: "pause" }),
-    ).rejects.toThrow()
-    await expect(
-      hooks["command.execute.before"]?.({ command: "quest", arguments: "pause" }),
-    ).rejects.toThrow()
+    {
+      const out = { parts: [{ type: "text" as const, text: "t" }] }
+      await hooks["command.execute.before"]?.({ command: "quest", arguments: "pause" }, out)
+      expect(out.parts).toEqual([])
+    }
+    {
+      const out = { parts: [{ type: "text" as const, text: "t" }] }
+      await hooks["command.execute.before"]?.({ command: "quest", arguments: "pause" }, out)
+      expect(out.parts).toEqual([])
+    }
 
     expect(toasts.some(t => t.message.includes("already paused"))).toBe(true)
   })
@@ -816,14 +822,18 @@ describe("QuestPlugin", () => {
     })
 
     // Pause
-    await expect(
-      hooks["command.execute.before"]?.({ command: "quest", arguments: "pause" }),
-    ).rejects.toThrow()
+    {
+      const out = { parts: [{ type: "text" as const, text: "t" }] }
+      await hooks["command.execute.before"]?.({ command: "quest", arguments: "pause" }, out)
+      expect(out.parts).toEqual([])
+    }
 
     // Resume
-    await expect(
-      hooks["command.execute.before"]?.({ command: "quest", arguments: "resume" }),
-    ).rejects.toThrow()
+    {
+      const out = { parts: [{ type: "text" as const, text: "t" }] }
+      await hooks["command.execute.before"]?.({ command: "quest", arguments: "resume" }, out)
+      expect(out.parts).toEqual([])
+    }
 
     expect(toasts.some(t => t.message.includes("resumed"))).toBe(true)
 
@@ -849,9 +859,9 @@ describe("QuestPlugin", () => {
       schema: { kind: "quest", name: "Not Paused", stages: [{ id: "s1" }] },
     })
 
-    await expect(
-      hooks["command.execute.before"]?.({ command: "quest", arguments: "resume" }),
-    ).rejects.toThrow()
+    const out = { parts: [{ type: "text" as const, text: "t" }] }
+    await hooks["command.execute.before"]?.({ command: "quest", arguments: "resume" }, out)
+    expect(out.parts).toEqual([])
 
     expect(toasts.some(t => t.message.includes("not paused"))).toBe(true)
   })
@@ -877,9 +887,11 @@ describe("QuestPlugin", () => {
     })
 
     // Pause
-    await expect(
-      hooks["command.execute.before"]?.({ command: "quest", arguments: "pause" }),
-    ).rejects.toThrow()
+    {
+      const out = { parts: [{ type: "text" as const, text: "t" }] }
+      await hooks["command.execute.before"]?.({ command: "quest", arguments: "pause" }, out)
+      expect(out.parts).toEqual([])
+    }
 
     // Advance should still work
     const result = await hooks.tool.quest_advance.execute({ stage: "b" })

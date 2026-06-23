@@ -44,7 +44,6 @@ type QuestState = {
 const DWELL_MS = 10_000
 const HEARTBEAT_MS = 10_000
 const FIRE_DEFER_MS = 100
-const HANDLED = "__WF_HANDLED__"
 const AGENTS_DIR = ".agents"
 
 // ── helpers: yaml loading ──
@@ -571,7 +570,7 @@ Active quest commands: /quest [status|pause|resume|stop]`
       }
     },
 
-    "command.execute.before": async (input: any) => {
+    "command.execute.before": async (input: any, output: any) => {
       if (input.command !== "quest") return
 
       const args = (input.arguments ?? "").trim()
@@ -579,58 +578,51 @@ Active quest commands: /quest [status|pause|resume|stop]`
       if (!args || args === "status") {
         if (!state) {
           toast("No active quest.\nUse quest() to start one.", "error")
-          throw new Error(HANDLED)
+        } else {
+          const msg = formatStageMessage(state)
+          toast(msg.replace(/\n/g, "\n"), "info", 8000)
         }
-        const msg = formatStageMessage(state)
-        toast(msg.replace(/\n/g, "\n"), "info", 8000)
-        throw new Error(HANDLED)
-      }
-
-      if (args === "stop") {
+      } else if (args === "stop") {
         if (!state) {
           toast("No active quest to stop.", "error")
-          throw new Error(HANDLED)
+        } else {
+          const name = state.quest.name
+          clear()
+          toast(`Quest stopped — "${name}"`)
         }
-        const name = state.quest.name
-        clear()
-        toast(`Quest stopped — "${name}"`)
-        throw new Error(HANDLED)
-      }
-
-      if (args === "pause") {
+      } else if (args === "pause") {
         if (!state) {
           toast("No active quest to pause.", "error")
-          throw new Error(HANDLED)
-        }
-        if (state.paused) {
+        } else if (state.paused) {
           toast("Quest is already paused.", "error")
-          throw new Error(HANDLED)
+        } else {
+          state.paused = true
+          cancelDwell()
+          if (hb) { clearInterval(hb); hb = null }
+          toast(`Quest paused — "${state.quest.name}" at stage ${state.currentStageId}`)
         }
-        state.paused = true
-        cancelDwell()
-        if (hb) { clearInterval(hb); hb = null }
-        toast(`Quest paused — "${state.quest.name}" at stage ${state.currentStageId}`)
-        throw new Error(HANDLED)
-      }
-
-      if (args === "resume") {
+      } else if (args === "resume") {
         if (!state) {
           toast("No quest to resume.", "error")
-          throw new Error(HANDLED)
-        }
-        if (!state.paused) {
+        } else if (!state.paused) {
           toast("Quest is not paused.", "error")
-          throw new Error(HANDLED)
+        } else {
+          state.paused = false
+          refreshHb()
+          toast(`Quest resumed — "${state.quest.name}" at stage ${state.currentStageId}`)
         }
-        state.paused = false
-        refreshHb()
-        toast(`Quest resumed — "${state.quest.name}" at stage ${state.currentStageId}`)
-        throw new Error(HANDLED)
+      } else {
+        // Unknown subcommand
+        toast("Usage: /quest [status|pause|resume|stop]", "error")
       }
 
-      // Unknown subcommand
-      toast("Usage: /quest [status|pause|resume|stop]", "error")
-      throw new Error(HANDLED)
+      // Silently abort the original /quest command by clearing its output parts.
+      // Throwing is NOT supported by the opencode plugin contract — recent opencode
+      // versions (June 2026 refactor) propagate unhandled errors to the chat UI as a
+      // visible error block, which is the "spam" this guard avoids.
+      if (output && Array.isArray(output.parts)) {
+        output.parts.length = 0
+      }
     },
   }
 }
