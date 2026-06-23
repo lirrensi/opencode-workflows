@@ -1,6 +1,6 @@
 {
     "name": "opencode-quests",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "type": "module",
     "description": "Quest engine for OpenCode — labeled multi-next branching + persistent context via TUI injection + idle-driven re-fire",
     "main": "./src/index.ts",
