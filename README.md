@@ -1,5 +1,10 @@
 # opencode-quests 🔒🪤✨
 
+> **⛔ DISCONTINUED — OUTDATED.**
+> This plugin was written for an older version of OpenCode, before the v2 rewrite. The plugin API it targets was removed, so it no longer loads, and it is outdated.
+> **An experiment that never got used.** The stage-machine idea was interesting, but in practice it was replaced by writing a deterministic script that drives the agent — no plugin, no YAML, no model bookkeeping.
+> There is no built-in replacement for quest gating; it is simply not needed. Kept for history only. Do not install.
+
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **Labeled multi-next state machine for OpenCode.** No drifting. No forgetting. No escape.
